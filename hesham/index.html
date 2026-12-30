@@ -519,8 +519,7 @@ var THEMES = {
    ============================================================ */
 (function(){
   var sec=document.getElementById('skyend'),
-      cv=document.getElementById('skyc'),
-      closing=document.getElementById('closing');
+      cv=document.getElementById('skyc');
   if(!sec||!cv||!cv.getContext)return;
 
   var ctx=cv.getContext('2d');
@@ -728,7 +727,7 @@ var THEMES = {
   function maybeStart(){
     if(started)return;
     if(!want)return;
-    if(closing&&!closing.classList.contains('in'))return;
+    if(!document.body.classList.contains('reveal'))return;
     fontsReady(begin);
   }
 
@@ -737,9 +736,10 @@ var THEMES = {
       for(var i=0;i<es.length;i++){
         if(es[i].isIntersecting){
           want=true;
-          document.body.classList.add('sky');
+          if(document.body.classList.contains('reveal'))document.body.classList.add('sky');
           maybeStart();
         }else{
+          want=false;
           document.body.classList.remove('sky');
           if(started)pause();
         }
