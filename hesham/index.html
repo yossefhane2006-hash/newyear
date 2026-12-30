@@ -515,7 +515,8 @@ var THEMES = {
 <script>
 /* ============================================================
    نهاية الصفحة: الصفحة بتظلم، نجوم بتدخل وهي بتتحرك، وبعدها
-   النجوم بتتجمع وتستقر في شكل الاسم، وبيفضل كده.
+   النجوم بتتجمع وتكتب الاسم، وبعدها بييجي قلب نجوم تحته.
+   وكل ما المشهد يخرج من الشاشة خالص ويرجع، بيتعاد من الأول.
    ============================================================ */
 (function(){
   var sec=document.getElementById('skyend'),
@@ -526,7 +527,8 @@ var THEMES = {
   var NAME='هشام';
   var FONT="'IL-DISP','IL-ARB','IL-AR',serif";
   var reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var W=0,H=0,DPR=1,stars=[],raf=0,el=0,last=0,running=false,started=false,want=false,built=false;
+  var NAME_AT=1.5, HEART_AT=5.0;
+  var W=0,H=0,DPR=1,stars=[],raf=0,el=0,last=0,running=false,started=false,want=false,heart=null;
 
   var SPRITE=(function(){
     var c=document.createElement('canvas');c.width=c.height=64;
@@ -556,11 +558,12 @@ var THEMES = {
 
   /* بنرسم الاسم في كنفاس مخفي، بنقيس حدوده، وبعدين بناخد منه نقط.
      كل نقطة بتبقى نجمة، والمقاس بيتظبط على الحدود الحقيقية مش على تقدير الخط. */
-  function sample(){
+  function nameShape(){
+    var out={pts:[],dw:0,dh:0};
     var big=document.createElement('canvas');
     big.width=W*2;big.height=H*2;
     var b=big.getContext('2d');
-    if(!b)return [];
+    if(!b)return out;
     var fs=Math.round(H*0.42),x,y,minx,miny,maxx,maxy,dd,tries=0,clipped=true;
     while(clipped&&tries<4){
       tries++;
@@ -570,7 +573,7 @@ var THEMES = {
       b.fillStyle='#fff';
       b.fillText(NAME,W,H);
       var bd;
-      try{bd=b.getImageData(0,0,W*2,H*2);}catch(e){return [];}
+      try{bd=b.getImageData(0,0,W*2,H*2);}catch(e){return out;}
       dd=bd.data;minx=1e9;miny=1e9;maxx=-1;maxy=-1;
       for(y=0;y<H*2;y++){
         var row=y*W*2*4;
@@ -586,20 +589,45 @@ var THEMES = {
       clipped=(maxx<0)||(minx<=1)||(maxx>=W*2-2)||(miny<=1)||(maxy>=H*2-2);
       if(clipped&&tries<4)fs=Math.round(fs*0.78);
     }
-    if(maxx<0)return [];
+    if(maxx<0)return out;
     var bw=maxx-minx+1,bh=maxy-miny+1;
-    var sc=Math.min(W*0.78/bw,H*0.40/bh);
+    var sc=Math.min(W*0.78/bw,H*0.34/bh);
     var dw=bw*sc,dh=bh*sc;
     var cs=document.createElement('canvas');
     cs.width=W;cs.height=H;
     var c=cs.getContext('2d');
-    if(!c)return [];
-    c.drawImage(big,minx,miny,bw,bh,(W-dw)/2,H*0.47-dh/2,dw,dh);
+    if(!c)return out;
+    c.drawImage(big,minx,miny,bw,bh,(W-dw)/2,H*0.44-dh/2,dw,dh);
     var img;
-    try{img=c.getImageData(0,0,W,H);}catch(e){return [];}
-    var d=img.data,pts=[],step=3.2;
+    try{img=c.getImageData(0,0,W,H);}catch(e){return out;}
+    var d=img.data,step=3.2;
     for(y=0;y<H;y+=step){
       for(x=0;x<W;x+=step){
+        if(d[((y|0)*W+(x|0))*4+3]>135)out.pts.push([x,y]);
+      }
+    }
+    out.dw=dw;out.dh=dh;
+    return out;
+  }
+
+  /* القلب: بنرسمه بنفس الطريقة وناخد منه نقط نجوم */
+  function heartShape(cx,cy,s){
+    var cs=document.createElement('canvas');
+    cs.width=W;cs.height=H;
+    var c=cs.getContext('2d');
+    if(!c)return [];
+    c.fillStyle='#fff';
+    c.beginPath();
+    c.moveTo(cx,cy+s*0.80);
+    c.bezierCurveTo(cx-s*1.30,cy-s*0.10,cx-s*0.68,cy-s*1.12,cx,cy-s*0.42);
+    c.bezierCurveTo(cx+s*0.68,cy-s*1.12,cx+s*1.30,cy-s*0.10,cx,cy+s*0.80);
+    c.closePath();
+    c.fill();
+    var d;
+    try{d=c.getImageData(0,0,W,H).data;}catch(e){return [];}
+    var pts=[],step=3.2;
+    for(var y=Math.max(0,Math.floor(cy-s*1.3));y<Math.min(H,cy+s*1.0);y+=step){
+      for(var x=Math.max(0,Math.floor(cx-s*1.45));x<Math.min(W,cx+s*1.45);x+=step){
         if(d[((y|0)*W+(x|0))*4+3]>135)pts.push([x,y]);
       }
     }
@@ -607,29 +635,39 @@ var THEMES = {
   }
 
   function build(){
-    var pts=sample();
-    if(pts.length<40)return false;
-    var maxP=820,k=Math.ceil(pts.length/maxP),tps=[],i;
-    for(i=0;i<pts.length;i+=k)tps.push(pts[i]);
-    var R=Math.random;
+    var ns=nameShape();
+    if(ns.pts.length<40)return false;
+    var R=Math.random,i,sx,sy;
+    var nameT=[],heartT=[];
+    var k=Math.ceil(ns.pts.length/740);
+    for(i=0;i<ns.pts.length;i+=k)nameT.push(ns.pts[i]);
+
+    var hy=H*0.44+ns.dh/2+Math.max(26,ns.dh*0.28);
+    var hs=Math.max(18,Math.min(30,ns.dh*0.55));
+    var hp=heartShape(W/2,hy,hs);
+    var hk=hp.length>210?Math.ceil(hp.length/210):1;
+    for(i=0;i<hp.length;i+=hk)heartT.push(hp[i]);
+    heart=hp.length?{x:W/2,y:hy,s:hs}:null;
+
     stars=[];
-    for(i=0;i<tps.length;i++){
-      var sx=R()*W,sy=R()*H;
-      if(reduce){sx=tps[i][0];sy=tps[i][1];}
-      stars.push({tx:tps[i][0],ty:tps[i][1],x:sx,y:sy,
+    var all=[];
+    for(i=0;i<nameT.length;i++)all.push({x:nameT[i][0],y:nameT[i][1],g:NAME_AT,dmax:0.95});
+    for(i=0;i<heartT.length;i++)all.push({x:heartT[i][0],y:heartT[i][1],g:HEART_AT,dmax:0.55});
+    for(i=0;i<all.length;i++){
+      sx=R()*W;sy=R()*H;
+      if(reduce){sx=all[i].x;sy=all[i].y;}
+      stars.push({tx:all[i].x,ty:all[i].y,g:all[i].g,x:sx,y:sy,
         vx:(R()-.5)*0.12,vy:(R()-.5)*0.12,
-        r:1.00+R()*0.85,a:0.58+R()*0.34,d:R()*0.95,
+        r:0.95+R()*0.90,a:0.58+R()*0.34,d:R()*all[i].dmax,
         ph:R()*6.283,sp:0.7+R()*1.7,f:0});
     }
-    var amb=Math.round(tps.length*0.30)+30;
+    var amb=Math.round(all.length*0.26)+30;
     for(i=0;i<amb;i++){
-      stars.push({tx:null,ty:null,x:R()*W,y:R()*H,
+      stars.push({tx:null,ty:null,g:0,x:R()*W,y:R()*H,
         vx:(R()-.5)*0.26,vy:(R()-.5)*0.26,
         r:0.40+R()*0.62,a:0.18+R()*0.32,d:0,
         ph:R()*6.283,sp:0.5+R()*1.2,f:0});
     }
-    built=true;
-    if(el>4200){for(i=0;i<stars.length;i++){var s=stars[i];if(s.tx!=null){s.x=s.tx;s.y=s.ty;s.vx=0;s.vy=0;s.f=0.5;}}}
     return true;
   }
 
@@ -640,8 +678,8 @@ var THEMES = {
     var dt=Math.max(0.25,Math.min(2.2,dtms/16.667));
     var t=el/1000;
     var appear=Math.min(1,t/1.25);
-    var gatherAt=1.5;
-    var glow=Math.max(0,Math.min(1,(t-gatherAt-0.5)/2.6));
+    var glow=Math.max(0,Math.min(1,(t-NAME_AT-0.5)/2.6));
+    var hglow=heart?Math.max(0,Math.min(1,(t-HEART_AT-0.9)/1.8)):0;
 
     ctx.globalCompositeOperation='source-over';
     ctx.globalAlpha=1;
@@ -652,7 +690,7 @@ var THEMES = {
     for(var i=0;i<stars.length;i++){
       var s=stars[i];
       if(s.tx!=null){
-        if(t>gatherAt+s.d){
+        if(t>s.g+s.d){
           if(!reduce){
             s.vx+=(s.tx-s.x)*0.0042*dt;
             s.vy+=(s.ty-s.y)*0.0042*dt;
@@ -677,7 +715,7 @@ var THEMES = {
       }
       var tw=0.72+0.28*Math.sin(t*s.sp+s.ph);
       var al=s.a*tw*appear;
-      if(s.tx==null)al*=(t>gatherAt+2?0.6:1);
+      if(s.tx==null)al*=(t>NAME_AT+2?0.6:1);
       al=Math.min(1,al+s.f*0.85);
       var rad=s.r*(1+s.f*0.85);
       ctx.globalAlpha=al;
@@ -685,23 +723,27 @@ var THEMES = {
       ctx.drawImage(SPRITE,s.x-box/2,s.y-box/2,box,box);
     }
 
+    ctx.globalAlpha=1;
     if(glow>0){
-      var cx=W/2,cy=H*0.47;
+      var cx=W/2,cy=H*0.44;
       var g=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*0.38);
       g.addColorStop(0,'rgba(242,198,96,'+(0.030*glow)+')');
       g.addColorStop(.45,'rgba(212,150,52,'+(0.015*glow)+')');
       g.addColorStop(1,'rgba(212,150,52,0)');
-      ctx.globalCompositeOperation='lighter';
-      ctx.globalAlpha=1;
       ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
     }
-    ctx.globalAlpha=1;
+    if(hglow>0&&heart){
+      var hg=ctx.createRadialGradient(heart.x,heart.y,0,heart.x,heart.y,heart.s*3.4);
+      hg.addColorStop(0,'rgba(244,190,120,'+(0.030*hglow)+')');
+      hg.addColorStop(1,'rgba(212,150,52,0)');
+      ctx.fillStyle=hg;ctx.fillRect(0,0,W,H);
+    }
     raf=requestAnimationFrame(frame);
   }
 
   function resume(){
     if(!started||running)return;
-    if(!built){sizeCanvas();if(!build())return;}
+    if(!stars.length){sizeCanvas();if(!build())return;}
     running=true;last=0;
     cancelAnimationFrame(raf);
     raf=requestAnimationFrame(frame);
@@ -714,6 +756,14 @@ var THEMES = {
     sizeCanvas();
     build();
     resume();
+  }
+
+  function reset(){
+    started=false;
+    running=false;
+    cancelAnimationFrame(raf);raf=0;
+    el=0;last=0;stars=[];heart=null;
+    sizeCanvas();
   }
 
   function fontsReady(cb){
@@ -734,30 +784,33 @@ var THEMES = {
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(es){
       for(var i=0;i<es.length;i++){
-        if(es[i].isIntersecting){
-          want=true;
-          if(document.body.classList.contains('reveal'))document.body.classList.add('sky');
-          maybeStart();
-        }else{
-          want=false;
+        var e=es[i],r=e.intersectionRatio;
+        if(r<=0){
+          reset();
           document.body.classList.remove('sky');
-          if(started)pause();
+          want=false;
+        }else if(r<0.06){
+          pause();
+          want=false;
+        }else{
+          if(document.body.classList.contains('reveal'))document.body.classList.add('sky');
+          if(started)resume();
+          if(r>=0.42){
+            want=true;
+            if(!started)maybeStart();
+          }else{
+            want=false;
+          }
         }
       }
-    },{threshold:0.42}).observe(sec);
-    new IntersectionObserver(function(es){
-      for(var i=0;i<es.length;i++){
-        if(es[i].isIntersecting){resume();}else{pause();}
-      }
-    },{threshold:0.02}).observe(sec);
+    },{threshold:[0,0.06,0.42]}).observe(sec);
   }else{
     setTimeout(function(){want=true;maybeStart();},1800);
   }
 
-  var poll=setInterval(function(){
-    if(started){clearInterval(poll);return;}
-    if(want)maybeStart();
-  },350);
+  setInterval(function(){
+    if(!started&&want)maybeStart();
+  },400);
 
   document.addEventListener('visibilitychange',function(){
     if(document.hidden)pause();else resume();
@@ -767,11 +820,11 @@ var THEMES = {
   window.addEventListener('resize',function(){
     if(!started)return;
     clearTimeout(rt);
-    rt=setTimeout(function(){sizeCanvas();build();},220);
+    rt=setTimeout(function(){var t0=el;sizeCanvas();build();el=t0;},220);
   });
   window.addEventListener('orientationchange',function(){
     if(!started)return;
-    setTimeout(function(){sizeCanvas();build();},320);
+    setTimeout(function(){var t0=el;sizeCanvas();build();el=t0;},320);
   });
 })();
 </script>
