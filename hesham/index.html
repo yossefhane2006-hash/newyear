@@ -527,7 +527,7 @@ var THEMES = {
   var NAME='هشام';
   var FONT="'IL-DISP','IL-ARB','IL-AR',serif";
   var reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var NAME_AT=1.5, HEART_AT=5.0;
+  var NAME_AT=1.5, HEART_AT=5.0, YEAR_AT=7.4;
   var W=0,H=0,DPR=1,stars=[],raf=0,el=0,last=0,running=false,started=false,want=false,heart=null;
 
   var SPRITE=(function(){
@@ -597,7 +597,7 @@ var THEMES = {
     cs.width=W;cs.height=H;
     var c=cs.getContext('2d');
     if(!c)return out;
-    c.drawImage(big,minx,miny,bw,bh,(W-dw)/2,H*0.44-dh/2,dw,dh);
+    c.drawImage(big,minx,miny,bw,bh,(W-dw)/2,H*0.42-dh/2,dw,dh);
     var img;
     try{img=c.getImageData(0,0,W,H);}catch(e){return out;}
     var d=img.data,step=3.2;
@@ -634,6 +634,30 @@ var THEMES = {
     return pts;
   }
 
+  /* السنة تحت القلب، بنفس الطريقة: بنرسمها وبناخد منها نقط نجوم */
+  function yearShape(cx,cy,targetW){
+    var cs=document.createElement('canvas');
+    cs.width=W;cs.height=H;
+    var c=cs.getContext('2d');
+    if(!c)return [];
+    c.font='700 100px '+FONT;
+    var tw=c.measureText('2027').width||1;
+    var fs=Math.max(10,Math.round(100*targetW/tw));
+    c.font='700 '+fs+'px '+FONT;
+    c.textAlign='center';c.textBaseline='middle';c.direction='ltr';
+    c.fillStyle='#fff';
+    c.fillText('2027',cx,cy);
+    var d;
+    try{d=c.getImageData(0,0,W,H).data;}catch(e){return [];}
+    var pts=[],step=2.9;
+    for(var y=Math.max(0,Math.floor(cy-fs));y<Math.min(H,cy+fs);y+=step){
+      for(var x=Math.max(0,Math.floor(cx-targetW));x<Math.min(W,cx+targetW);x+=step){
+        if(d[((y|0)*W+(x|0))*4+3]>135)pts.push([x,y]);
+      }
+    }
+    return pts;
+  }
+
   function build(){
     var ns=nameShape();
     if(ns.pts.length<40)return false;
@@ -642,17 +666,25 @@ var THEMES = {
     var k=Math.ceil(ns.pts.length/740);
     for(i=0;i<ns.pts.length;i+=k)nameT.push(ns.pts[i]);
 
-    var hy=H*0.44+ns.dh/2+Math.max(26,ns.dh*0.28);
+    var hy=H*0.42+ns.dh/2+Math.max(22,ns.dh*0.20);
     var hs=Math.max(18,Math.min(30,ns.dh*0.55));
     var hp=heartShape(W/2,hy,hs);
     var hk=hp.length>210?Math.ceil(hp.length/210):1;
     for(i=0;i<hp.length;i+=hk)heartT.push(hp[i]);
     heart=hp.length?{x:W/2,y:hy,s:hs}:null;
 
+    var yw=Math.min(W*0.30,112);
+    var ycy=hy+hs*0.80+Math.max(18,ns.dh*0.16)+yw*0.16;
+    var yp=yearShape(W/2,ycy,yw);
+    var yk=yp.length>150?Math.ceil(yp.length/150):1;
+    var yearT=[];
+    for(i=0;i<yp.length;i+=yk)yearT.push(yp[i]);
+
     stars=[];
     var all=[];
     for(i=0;i<nameT.length;i++)all.push({x:nameT[i][0],y:nameT[i][1],g:NAME_AT,dmax:0.95});
     for(i=0;i<heartT.length;i++)all.push({x:heartT[i][0],y:heartT[i][1],g:HEART_AT,dmax:0.55});
+    for(i=0;i<yearT.length;i++)all.push({x:yearT[i][0],y:yearT[i][1],g:YEAR_AT,dmax:0.50});
     for(i=0;i<all.length;i++){
       sx=R()*W;sy=R()*H;
       if(reduce){sx=all[i].x;sy=all[i].y;}
@@ -725,7 +757,7 @@ var THEMES = {
 
     ctx.globalAlpha=1;
     if(glow>0){
-      var cx=W/2,cy=H*0.44;
+      var cx=W/2,cy=H*0.42;
       var g=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*0.38);
       g.addColorStop(0,'rgba(242,198,96,'+(0.030*glow)+')');
       g.addColorStop(.45,'rgba(212,150,52,'+(0.015*glow)+')');
