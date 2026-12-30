@@ -532,7 +532,7 @@ var THEMES = {
   var reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var NAME_AT=1.5, HEART_AT=5.0, YEAR_AT=7.4;
   var W=0,H=0,DPR=1,stars=[],raf=0,el=0,last=0,running=false,started=false,want=false;
-  var bg=null,layers={},mark=null;
+  var bg=null,layers={},mark=null,LOWK=1;
 
   function mk(w,h){var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c;}
 
@@ -541,6 +541,7 @@ var THEMES = {
     W=Math.max(240,Math.round(r.width||window.innerWidth));
     H=Math.max(320,Math.round(r.height||window.innerHeight));
     DPR=Math.min(2,window.devicePixelRatio||1);
+    LOWK=DPR<1.5?1.35:1;
     cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
     cv.style.width=W+'px';cv.style.height=H+'px';
     ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -613,7 +614,7 @@ var THEMES = {
     var sc=Math.min(W*0.90/m.bw,H*0.36/m.bh);
     var dw=m.bw*sc,dh=m.bh*sc;
     var hs=Math.max(11,Math.min(19,dh*0.125));
-    var yw=Math.min(W*0.245,84);
+    var yw=Math.min(W*0.26,88);
     var fsY=Math.max(11,Math.round(yw/2.35));
     var capH=fsY*0.72;
     var g1=Math.max(6,dh*0.05),g2=Math.max(4,dh*0.035);
@@ -807,7 +808,7 @@ var THEMES = {
     var yr={x:0,y:(g.yearCy-g.fsY*0.75)*2,w:W*2,h:g.fsY*1.5*2};
     var ys=yink?edges(yink,yr,2):{edge:[],inner:[]};
     var minY=Math.max(2.8,g.fsY*0.11);
-    var ye=thin(ys.edge,minY,140);
+    var ye=thin(ys.edge,minY,170);
 
     stars=[];
     function add(pts,gAt,dmax,r0,r1,a0,a1){
@@ -865,7 +866,7 @@ var THEMES = {
     ctx.globalCompositeOperation='lighter';
     if(layers.name&&nIn>0){ctx.globalAlpha=0.32*nIn;ctx.drawImage(layers.name,0,0,W,H);}
     if(layers.heart&&hIn>0){ctx.globalAlpha=0.30*hIn;ctx.drawImage(layers.heart,0,0,W,H);}
-    if(layers.year&&yIn>0){ctx.globalAlpha=0.30*yIn;ctx.drawImage(layers.year,0,0,W,H);}
+    if(layers.year&&yIn>0){ctx.globalAlpha=0.36*yIn;ctx.drawImage(layers.year,0,0,W,H);}
 
     ctx.fillStyle=STAR;
     for(var i=0;i<stars.length;i++){
@@ -899,7 +900,7 @@ var THEMES = {
       if(s.tx==null)al*=(t>NAME_AT+2?0.55:1);
       al=Math.min(1,al+s.f*0.85);
       if(al<=0.012)continue;
-      var rr=s.r*(1+s.f*0.55);
+      var rr=s.r*(1+s.f*0.55)*LOWK;
       ctx.globalAlpha=al;
       ctx.beginPath();ctx.arc(s.x,s.y,rr,0,6.283);ctx.fill();
     }
