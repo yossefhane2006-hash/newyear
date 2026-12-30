@@ -235,6 +235,61 @@ body.reveal #stars{opacity:1;filter:brightness(1.35)}
  background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
  -webkit-text-stroke:.35px rgba(255,232,170,.40);
  filter:drop-shadow(0 0 24px var(--nameGlow1)) drop-shadow(0 0 6px var(--nameGlow2))}
+/* ---------- نهاية الصفحة: علبة الهدية ---------- */
+#gift{margin-top:40px;display:flex;flex-direction:column;align-items:center;gap:14px;
+ opacity:0;transform:translateY(14px);pointer-events:none;
+ transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.9,.25,1)}
+#gift.on{opacity:1;transform:none;pointer-events:auto}
+#gbox{position:relative;width:122px;height:120px;cursor:pointer;touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;outline:none;perspective:520px}
+#gbox .halo{position:absolute;left:50%;bottom:4px;width:158px;height:126px;transform:translateX(-50%);
+ background:radial-gradient(ellipse at 50% 78%,rgba(240,196,90,.26),rgba(240,196,90,.05) 55%,transparent 74%);
+ filter:blur(7px);animation:gHalo 4s ease-in-out infinite;pointer-events:none}
+@keyframes gHalo{0%,100%{opacity:.5}50%{opacity:.95}}
+#gbox .beam{position:absolute;left:50%;bottom:52px;width:112px;height:122px;transform:translateX(-50%) scaleY(.32);
+ transform-origin:50% 100%;opacity:0;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 100%,rgba(255,238,196,.62),rgba(255,206,110,.20) 44%,rgba(255,196,90,0) 74%);
+ filter:blur(4px)}
+#gbox.open .beam{animation:gBeam 1.5s cubic-bezier(.2,.8,.2,1) .1s forwards}
+@keyframes gBeam{0%{opacity:0;transform:translateX(-50%) scaleY(.3)}22%{opacity:.92}100%{opacity:.40;transform:translateX(-50%) scaleY(1)}}
+#gbox .base{position:absolute;left:50%;bottom:0;width:86px;height:54px;transform:translateX(-50%);
+ border-radius:5px 5px 7px 7px;border:1px solid rgba(226,180,90,.5);
+ background:linear-gradient(180deg,#241b12 0%,#140e09 62%,#0b0806 100%);
+ box-shadow:0 10px 26px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,232,170,.16),inset 0 -10px 18px rgba(0,0,0,.5)}
+#gbox .base::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:13px;transform:translateX(-50%);
+ background:linear-gradient(180deg,rgba(240,212,136,.82),rgba(176,128,50,.72));opacity:.9}
+#gbox .base::after{content:'';position:absolute;left:3px;right:3px;top:-1px;height:2px;border-radius:2px;
+ background:linear-gradient(90deg,rgba(255,238,190,0),rgba(255,238,190,.5),rgba(255,238,190,0));opacity:.5}
+#gbox .lid{position:absolute;left:50%;bottom:50px;width:94px;height:21px;transform:translateX(-50%);
+ border-radius:4px;border:1px solid rgba(232,192,110,.6);
+ background:linear-gradient(180deg,#2d2216 0%,#1a1310 70%,#120d09 100%);
+ box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,236,180,.22);
+ transform-origin:50% 100%}
+#gbox .lid::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:13px;transform:translateX(-50%);
+ background:linear-gradient(180deg,rgba(248,222,150,.92),rgba(186,138,54,.8))}
+#gbox .knot{position:absolute;left:50%;top:-6px;width:11px;height:11px;margin-left:-5.5px;transform:rotate(45deg);
+ background:linear-gradient(135deg,#ffeeb8,#c9a24a);border-radius:2px;
+ box-shadow:0 0 9px rgba(255,220,140,.5)}
+#gbox.open .lid{animation:gLid .78s cubic-bezier(.25,.9,.25,1) forwards}
+@keyframes gLid{0%{transform:translateX(-50%)}100%{transform:translateX(-50%) translateY(-9px) rotateX(-112deg)}}
+#gbox .star{position:absolute;left:50%;bottom:58px;width:26px;height:26px;margin-left:-13px;
+ opacity:0;transform:translateY(10px) scale(.3) rotate(-14deg);pointer-events:none;
+ filter:drop-shadow(0 0 10px rgba(255,226,150,.9)) drop-shadow(0 0 24px rgba(240,196,90,.55))}
+#gbox.open .star{animation:gStar 1.8s cubic-bezier(.2,.85,.25,1) .12s forwards,gFloat 4.2s ease-in-out 1.95s infinite}
+@keyframes gStar{0%{opacity:0;transform:translateY(10px) scale(.3) rotate(-14deg)}
+ 45%{opacity:1}100%{opacity:1;transform:translateY(-72px) scale(1) rotate(0deg)}}
+@keyframes gFloat{0%,100%{opacity:1;transform:translateY(-72px) scale(1) rotate(0deg)}
+ 50%{opacity:1;transform:translateY(-80px) scale(1.03) rotate(3deg)}}
+#gbox .sp{position:absolute;left:50%;bottom:56px;width:3px;height:3px;border-radius:50%;
+ background:#ffeec0;opacity:0;box-shadow:0 0 6px rgba(255,226,150,.9);pointer-events:none}
+#gbox.open .sp{animation:gSp 2s ease-out .4s forwards}
+#gbox.open .s2{left:43%;animation-delay:.62s}
+#gbox.open .s3{left:57%;animation-delay:.86s}
+@keyframes gSp{0%{opacity:0;transform:translateY(0) scale(.6)}28%{opacity:.9}100%{opacity:0;transform:translateY(-56px) scale(.3)}}
+#gift .gcap{font-family:'IL-AR',serif;font-size:11.5px;color:rgba(240,220,170,.58);letter-spacing:.02em;
+ transition:opacity .8s ease}
+#gift.open .gcap{opacity:0}
+#gift.open #gbox .halo{opacity:1}
 </style>
 </head>
 <body data-theme="empire">
@@ -266,6 +321,23 @@ body.reveal #stars{opacity:1;filter:brightness(1.35)}
     <div id="closing">
       <div class="line"><span class="cnm" id="cnm"></span><span class="cemo" id="cemo"></span></div>
       <i class="crule"></i>
+    </div>
+
+    <div id="gift">
+      <div id="gbox" role="button" tabindex="0" aria-label="افتح الهدية" aria-expanded="false">
+        <span class="halo"></span>
+        <span class="beam"></span>
+        <span class="base"></span>
+        <span class="lid"><b class="knot"></b></span>
+        <svg class="star" viewBox="0 0 24 24" aria-hidden="true">
+          <defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff8e0"/><stop offset=".55" stop-color="#f0d488"/><stop offset="1" stop-color="#c9a24a"/>
+          </linearGradient></defs>
+          <path d="M12 1.7l3.15 6.62 7.25.92-5.32 5.02 1.36 7.14L12 17.86 5.56 21.4l1.36-7.14L1.6 9.24l7.25-.92z" fill="url(#gg)"/>
+        </svg>
+        <i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i>
+      </div>
+      <div class="gcap">دوس على العلبة</div>
     </div>
   </div>
   <div id="botfade"></div>
@@ -499,6 +571,53 @@ var THEMES = {
   window.addEventListener('pageshow',function(){ if(!unlocked)tick(); });
   window.addEventListener('orientationchange',function(){ if(!unlocked)setTimeout(tick,120); });
   window.addEventListener('resize',function(){ if(raf)sizeCanvas(); });
+})();
+</script>
+<script>
+/* ============================================================
+   نهاية الصفحة: العلبة بتظهر بعد ما الرسالة تخلص،
+   ودوسة واحدة بتفتحها ويطلع منها ضوء ونجمة.
+   ============================================================ */
+(function(){
+  var gift=document.getElementById('gift'),
+      box=document.getElementById('gbox'),
+      closing=document.getElementById('closing');
+  if(!gift||!box||!closing)return;
+
+  var shown=false, opened=false;
+
+  function show(){
+    if(shown||opened)return;
+    shown=true;
+    gift.classList.add('on');
+  }
+  function check(){
+    if(shown)return;
+    if(closing.classList.contains('in'))setTimeout(show,1100);
+  }
+  if(window.MutationObserver){
+    try{new MutationObserver(check).observe(closing,{attributes:true,attributeFilter:['class']});}catch(e){}
+  }
+  var poll=setInterval(function(){
+    check();
+    if(shown)clearInterval(poll);
+  },350);
+
+  function open(){
+    if(opened)return;
+    opened=true;
+    gift.classList.add('open');
+    box.setAttribute('aria-expanded','true');
+    box.setAttribute('aria-label','الهدية مفتوحة');
+    clearInterval(poll);
+  }
+  box.addEventListener('click',function(e){ if(e&&e.preventDefault)e.preventDefault(); open(); });
+  box.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '||e.keyCode===13||e.keyCode===32){
+      if(e.preventDefault)e.preventDefault();
+      open();
+    }
+  });
 })();
 </script>
 </body>
