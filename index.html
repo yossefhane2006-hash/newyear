@@ -83,6 +83,15 @@ body[data-theme="rose"]{background:var(--sky)}
  background:linear-gradient(90deg,rgba(255,175,145,0),rgba(255,222,200,.95),rgba(255,175,145,0));
  box-shadow:0 0 10px rgba(255,150,120,.35);
  animation:ruleIn 1.25s cubic-bezier(.2,.7,.3,1) 1.15s forwards}
+/* ---------- العلامة بعد الاسم: وردة صغيرة روز-جولد ----------
+   نفس فكرة القوس في جني والختم في ياسو: صغيرة، بتظهر مع الاسم، ومش بتحرّك حاجة.
+   عشان تغيّرها بعدين: بدّل الـ svg اللي جوّه #mark بعلامة تانية بنفس المقاس،
+   أو غيّر المقاس/الألوان من هنا. */
+#title .row{position:relative;display:flex;align-items:center;gap:5px}
+#mark{flex:none;width:34px;height:34px;opacity:0;transform:translateY(4px) scale(.7);
+ filter:drop-shadow(0 0 7px rgba(255,150,120,.45));
+ animation:markIn .85s cubic-bezier(.2,1.4,.45,1) 1.05s forwards}
+@keyframes markIn{to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes titleIn{from{opacity:0;transform:translateY(-10px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes ruleIn{to{width:156px}}
 
@@ -193,6 +202,7 @@ body.reveal #stars{opacity:1;filter:brightness(1.35)}
 
 @media (max-height:620px){
  #title .nm{font-size:56px}
+ #mark{width:27px;height:27px}
  .lead{margin-bottom:8px;font-size:12.5px}
  #letter{padding-top:calc(132px + env(safe-area-inset-top))}
  #topfade{height:126px}
@@ -206,7 +216,7 @@ body.reveal #stars{opacity:1;filter:brightness(1.35)}
 <div id="sky"><div id="stars"></div></div>
 <div id="horizon"></div>
 
-<header id="title"><span class="nm" id="nm">ولاء</span><i class="rule"></i></header>
+<header id="title"><div class="row"><span class="nm" id="nm">ولاء</span><svg id="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><g stroke="url(#mkGrad)" stroke-width="1.6" stroke-linejoin="round" fill="rgba(255,206,176,.20)"><path d="M20 20C14.6 16.6 14.6 9.2 20 4.8 25.4 9.2 25.4 16.6 20 20Z"/><path d="M20 20C14.6 16.6 14.6 9.2 20 4.8 25.4 9.2 25.4 16.6 20 20Z" transform="rotate(72 20 20)"/><path d="M20 20C14.6 16.6 14.6 9.2 20 4.8 25.4 9.2 25.4 16.6 20 20Z" transform="rotate(144 20 20)"/><path d="M20 20C14.6 16.6 14.6 9.2 20 4.8 25.4 9.2 25.4 16.6 20 20Z" transform="rotate(216 20 20)"/><path d="M20 20C14.6 16.6 14.6 9.2 20 4.8 25.4 9.2 25.4 16.6 20 20Z" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="2.4" fill="#fff1e3"/><defs><linearGradient id="mkGrad" x1="7" y1="5" x2="33" y2="35" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe4cd"/><stop offset=".5" stop-color="#eda98a"/><stop offset="1" stop-color="#d98f74"/></linearGradient></defs></svg></div><i class="rule"></i></header>
 
 <main id="count">
   <div class="lead">باقي على السنة الجديدة</div>
